@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.9a1](https://github.com/OpenVoiceOS/ovos-gguf-plugin/tree/1.2.9a1) (2026-12-23)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-gguf-plugin/compare/1.2.8a1...1.2.9a1)
+
+**Closed issues:**
+
+- import ovos\_gguf\_plugin fails: langcodes is imported but not declared [\#48](https://github.com/OpenVoiceOS/ovos-gguf-plugin/issues/48)
+
+**Merged pull requests:**
+
+- fix\(deps\): name languages with linguatag, not undeclared langcodes [\#49](https://github.com/OpenVoiceOS/ovos-gguf-plugin/pull/49) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.8a1](https://github.com/OpenVoiceOS/ovos-gguf-plugin/tree/1.2.8a1) (2026-10-22)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-gguf-plugin/compare/1.2.7a1...1.2.8a1)
