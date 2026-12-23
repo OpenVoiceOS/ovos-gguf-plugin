@@ -9,7 +9,7 @@ description = "local LLM plugin for OpenVoiceOS persona framework"
 readme = "README.md"
 license = "MIT"
 authors = [{name = "jarbasai", email = "jarbasai@mailfence.com"}]
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 keywords = [
     "OVOS",
     "openvoiceos",
@@ -21,6 +21,7 @@ keywords = [
 dependencies = [
     "ovos-plugin-manager>=2.3.0a1",
     "ovos-spec-tools>=0.8.0a2",
+    "linguatag>=7.6.0a1",
     "huggingface-hub",
     "llama-cpp-python",
     "numpy",

@@ -1,6 +1,6 @@
 from typing import Optional, Dict, Set
 
-from langcodes import Language
+from linguatag import language_name
 from ovos_config import Configuration
 from ovos_plugin_manager.templates.agents import AgentMessage, MessageRole
 from ovos_plugin_manager.templates.language import LanguageTranslator, LanguageDetector
@@ -45,10 +45,10 @@ class GGUFTextTranslator(LanguageTranslator):
             str: The translated text.
         """
         target = target or Configuration()["lang"]
-        tgt = Language.get(target).display_name('en')
+        tgt = language_name(target) or target
         lang = default_lang()
         if source:
-            src = Language.get(source).display_name('en')
+            src = language_name(source) or source
             prompt = load_prompt("translate_with_source", lang,
                                  {"source": src, "target": tgt, "text": text})
         else:
