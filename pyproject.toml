@@ -9,7 +9,7 @@ description = "local LLM plugin for OpenVoiceOS persona framework"
 readme = "README.md"
 license = "MIT"
 authors = [{name = "jarbasai", email = "jarbasai@mailfence.com"}]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 keywords = [
     "OVOS",
     "openvoiceos",
