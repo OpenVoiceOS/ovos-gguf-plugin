@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.9a2](https://github.com/OpenVoiceOS/ovos-gguf-plugin/tree/1.2.9a2) (2026-12-24)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-gguf-plugin/compare/1.2.9a1...1.2.9a2)
+
+**Merged pull requests:**
+
+- ci: run the push workflows only on dev and master [\#53](https://github.com/OpenVoiceOS/ovos-gguf-plugin/pull/53) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.9a1](https://github.com/OpenVoiceOS/ovos-gguf-plugin/tree/1.2.9a1) (2026-12-23)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-gguf-plugin/compare/1.2.8a1...1.2.9a1)
