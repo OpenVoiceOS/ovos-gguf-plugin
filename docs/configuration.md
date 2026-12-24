@@ -11,6 +11,7 @@ use) or a local `.gguf` path.
 | `model` | HF repo id, or a local `.gguf` path. For embeddings, also a `DEFAULT_MODELS` friendly name. | per wrapper |
 | `remote_filename` | file glob to fetch from the HF repo | `*Q4_K_M.gguf` |
 | `n_gpu_layers` | layers to offload to GPU (`-1` = all) | `0` |
+| `n_ctx` | context size in tokens, shared by the prompt and the answer (`0` = the size that the model declares). A larger value uses more memory. Embeddings pass it to llama.cpp only when it is set. | `4096` |
 | `verbose` | llama.cpp verbose logging | varies |
 | `system_prompt` | overrides the localized system prompt (see [localization](localization.md)) | from `.prompt` |
 
