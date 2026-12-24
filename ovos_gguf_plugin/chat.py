@@ -68,6 +68,11 @@ SENTENCE_COMPLETE = re.compile(
     r"""[.!?\u2026\u3002\uff01\uff1f]['")\]}\u00bb\u201d\u2019]*\s*$""")
 
 
+#: Tokens that the prompt and the answer share. llama.cpp uses 512, which a
+#: few turns of a conversation fill.
+DEFAULT_CONTEXT = 4096
+
+
 class GGUFChatEngine(ChatEngine):
     def __init__(self, config: Optional[Dict[str, Any]] = None,
                  gguf_engine: Optional[Llama] = None):
@@ -84,6 +89,7 @@ class GGUFChatEngine(ChatEngine):
                 self.model = Llama(
                     model_path=model,
                     n_gpu_layers=self.config.get("n_gpu_layers", 0),
+                    n_ctx=self.config.get("n_ctx", DEFAULT_CONTEXT),
                     chat_format=self.config.get("chat_format"),
                     verbose=self.config.get("verbose", True))
             else:
@@ -93,6 +99,7 @@ class GGUFChatEngine(ChatEngine):
                     repo_id=model,
                     filename=fname,
                     n_gpu_layers=self.config.get("n_gpu_layers", 0),
+                    n_ctx=self.config.get("n_ctx", DEFAULT_CONTEXT),
                     chat_format=self.config.get("chat_format"),
                     verbose=self.config.get("verbose", True)
                 )
@@ -131,9 +138,9 @@ class GGUFChatEngine(ChatEngine):
                     sysm = AgentMessage(role=MessageRole.SYSTEM,
                                         content=self.system_prompt + "\n" + messages[0].content)
                 # replace system prompt
-                messages[0] = sysm
+                messages = [sysm, *messages[1:]]
             else:
-                messages.insert(0, sysm)
+                messages = [sysm, *messages]
         return messages
 
     ###########################################################

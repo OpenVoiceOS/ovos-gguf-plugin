@@ -121,7 +121,8 @@ All wrappers share the same config keys:
 | `n_gpu_layers` | `0` | GPU layers to offload (`-1` = all) |
 | `chat_format` | `None` | llama.cpp chat format (auto-detected for most models) |
 | `verbose` | `True` | llama.cpp verbosity |
-| `max_tokens` | `512` | Maximum tokens to generate |
+| `n_ctx` | `4096` | Context size in tokens, shared by the prompt and the answer |
+| `max_tokens` | `None` | Maximum tokens to generate. `None` stops only at the end of the context |
 | `system_prompt` | locale default | Override the system prompt |
 | `end_markers` | `END_MARKERS` tuple | Text markers to strip from token stream (chat template artifacts) |
 
@@ -138,11 +139,11 @@ See [`docs/localization.md`](docs/localization.md) for the full guide.
 ```json
 {
   "name": "MyAssistant",
-  "solvers": ["ovos-solver-gguf-plugin"],
-  "ovos-solver-gguf-plugin": {
+  "solvers": ["ovos-chat-gguf-plugin"],
+  "ovos-chat-gguf-plugin": {
     "model": "TheBloke/notus-7B-v1-GGUF",
     "remote_filename": "*Q4_K_M.gguf",
-    "persona": "You are a helpful assistant.",
+    "system_prompt": "You are a helpful assistant.",
     "verbose": false
   }
 }
