@@ -64,7 +64,7 @@ print(s.summarize("Long document text goes here ... " * 20))
 ```python
 from ovos_gguf_plugin.dialog_transformers import GGUFDialogTransformer
 
-dt = GGUFDialogTransformer({
+dt = GGUFDialogTransformer(config={
     "model": "Qwen/Qwen2-0.5B-Instruct-GGUF",
     "remote_filename": "*q8_0.gguf",
 })
