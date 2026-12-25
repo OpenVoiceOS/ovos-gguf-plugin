@@ -1,49 +1,52 @@
-# Localized prompts
+# Prompts and languages
+<!-- agent-hint
+covers: the prompt files, their slots, the language that selects them, how to add a language
+source: ovos_gguf_plugin/prompts.py, ovos_gguf_plugin/locale/en-us/, ovos_gguf_plugin/summarizer.py, ovos_gguf_plugin/translate.py
+generated: no
+verify: python3 docs/check_examples.py
+see: configuration.md
+-->
 
-System prompts and user-message templates are **not** hardcoded. They are
-`.prompt` resource files loaded through
-[ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools)
-(OVOS-INTENT-2 §4.4), so they can be localized.
+This page says where the prompt text of the plugin comes from, and how to translate it.
 
-## Layout
+## Prompt files
 
-```
-ovos_gguf_plugin/locale/
-└── en-us/
-    ├── translate_system.prompt
-    ├── translate_with_source.prompt
-    ├── translate_no_source.prompt
-    ├── detect_system.prompt
-    ├── detect_user.prompt
-    ├── summarize_system.prompt
-    ├── summarize_user.prompt
-    └── dialog_transform_system.prompt
-```
+The package keeps its prompts in `ovos_gguf_plugin/locale/<lang>/`. [ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools) loads them. The chat engine has no prompt file.
 
-A `.prompt` is whole-file plain text. The only special construct is `{name}`
-slot substitution, applied **conservatively**: a slot is filled only when the
-caller supplies a well-formed name, it is never touched inside fenced code
-blocks, and an unfilled `{slot}` is left literal. This makes prompts that embed
-JSON or code safe.
+<!-- table: prompts -->
+| File | Engine | Slots |
+|---|---|---|
+| `summarize_system.prompt` | Summarizer | none |
+| `summarize_user.prompt` | Summarizer | `{{content}}` |
+| `translate_system.prompt` | Translator | none |
+| `translate_no_source.prompt` | Translator | `{{target}}`, `{{text}}` |
+| `translate_with_source.prompt` | Translator | `{{source}}`, `{{target}}`, `{{text}}` |
+| `detect_system.prompt` | Language detector | none |
+| `detect_user.prompt` | Language detector | `{{text}}` |
+| `dialog_transform_system.prompt` | Dialog transformer | none |
 
-Slots in the shipped prompts:
+A slot has two braces on each side. A single brace is normal text, and the plugin fills no slot inside a fenced code block.
 
-| Prompt | Slots |
-|---|---|
-| `translate_with_source` | `{source}` `{target}` `{text}` |
-| `translate_no_source` | `{target}` `{text}` |
-| `detect_user` | `{text}` |
-| `summarize_user` | `{content}` |
+## Which language applies
 
-## Adding a language
+The `lang` of the OVOS configuration selects the prompt files, also for the translator. The target language of a translation does not change the prompt language. The `lang` argument of `summarize` selects the user prompt of the summarizer.
 
-Create `ovos_gguf_plugin/locale/<lang>/` (for example `pt-pt/`) and drop translated
-`.prompt` files with the same base names. ovos-spec-tools picks them up automatically
-and applies its language fallback. The active language is the assistant's configured
-`lang`. If a prompt is missing for that language, the plugin falls back to the
-`en-us` prompt, so generation never breaks.
+The engines read the system prompt when they load. A `system_prompt` key in the config replaces the file.
 
-A `system_prompt` set in plugin config still overrides the localized one.
+## Languages
+
+The package has prompt files in `en-us` only. pt-PT, pt-BR, es-CO, fr-FR, it-IT, de-DE, nl-NL, da-DK, kab, hi-IN, bn-IN and mwr have no prompt files. These languages and all others use the English prompts.
+
+The languages that an engine can translate or detect depend on the model. The plugin declares no language list.
+
+## Add a language
+
+1. In the plugin source, make the folder `ovos_gguf_plugin/locale/<lang>/`, for example `pt-pt/`.
+2. Copy the files from `en-us/` with the same names.
+3. Translate the text. Keep each slot as it is.
+4. Install the plugin from that source, then restart OpenVoiceOS.
+
+When a language has no folder, the plugin uses the folder of the nearest language. For example, with a `pt-pt/` folder and no `pt-br/` folder, pt-BR uses the `pt-pt/` files. When no near language has a folder, or a file is missing from the folder, the plugin uses the `en-us` file.
 
 ---
-[← Configuration](configuration.md) · [Home](../README.md) · [Recommended models →](models.md)
+[← Prev](models.md) · [Home](index.md)

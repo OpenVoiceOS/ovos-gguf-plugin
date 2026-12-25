@@ -1,193 +1,99 @@
 # ovos-gguf-plugin
+<!-- agent-hint
+covers: what the plugin provides, install, the mycroft.conf block, the main config keys, one chat example
+source: pyproject.toml, ovos_gguf_plugin/chat.py, ovos_gguf_plugin/translate.py, ovos_gguf_plugin/dialog_transformers.py, examples/chat_example.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-A unified GGUF wrapper for OpenVoiceOS. It covers chat, summarization, dialog rewriting, translation, language detection, and text embeddings, all backed by quantized GGUF models through `llama-cpp-python`.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin runs GGUF language models on your own device with `llama-cpp-python`. It gives a chat engine, a summarizer, a translator, a language detector, a dialog transformer and a text embedder.
 
 ## Install
 
 ```bash
-pip install ovos-gguf-plugin
+uv pip install --prerelease=allow ovos-gguf-plugin "ovos-plugin-manager>=2.7.0a1"
 ```
 
-For GPU inference, rebuild `llama-cpp-python` with CUDA support first:
+- PyPI has only prereleases of `ovos-gguf-plugin`, so the command permits prereleases with `--prerelease=allow`.
+- The package does not import with an `ovos-plugin-manager` older than 2.7.0a1. The package metadata permits an older one ([issue 50](https://github.com/OpenVoiceOS/ovos-gguf-plugin/issues/50)), so the command names the version.
+- PyPI has `llama-cpp-python` as source code only, so the install compiles it. Install a C and C++ compiler first.
 
-```bash
-CMAKE_ARGS="-DGGML_CUDA=on" FORCE_CMAKE=1 pip install llama-cpp-python --force-reinstall --no-cache-dir
+Install the package in the environment that runs OpenVoiceOS, then restart OpenVoiceOS.
+
+## What you get
+
+<!-- table: entry-points -->
+| Entry point group | Plugin name | Class |
+|---|---|---|
+| `opm.agents.chat` | `ovos-chat-gguf-plugin` | `GGUFChatEngine` |
+| `opm.agents.summarizer` | `ovos-summarizer-gguf-plugin` | `GGUFSummarizer` |
+| `opm.lang.translate` | `ovos-translate-gguf-plugin` | `GGUFTextTranslator` |
+| `opm.lang.detect` | `ovos-lang-detect-gguf-plugin` | `GGUFTextLangDetector` |
+| `opm.transformer.dialog` | `ovos-dialog-transformer-gguf-plugin` | `GGUFDialogTransformer` |
+| `opm.embeddings.text` | `ovos-gguf-embeddings-plugin` | `GGUFEmbeddings` |
+
+## Configuration
+
+This `mycroft.conf` block selects the translator and the language detector, and adds the dialog transformer. Replace each `<model>` with a Hugging Face repo id or with the path of a `.gguf` file.
+
+```json
+{
+  "language": {
+    "translation_module": "ovos-translate-gguf-plugin",
+    "detection_module": "ovos-lang-detect-gguf-plugin",
+    "ovos-lang-detect-gguf-plugin": {
+      "model": "<model>"
+    }
+  },
+  "dialog_transformers": {
+    "ovos-dialog-transformer-gguf-plugin": {
+      "model": "<model>",
+      "rewrite_prompt": "Rewrite in a friendly tone"
+    }
+  }
+}
 ```
 
-## Plugin entry points
+The translator has a default model, a 7B model, so the block gives it none. The chat engine goes in a [persona file](docs/configuration.md#chat-in-a-persona), not in `mycroft.conf`.
 
-| Entry-point group | Plugin name | Class | Role |
-|---|---|---|---|
-| `opm.agents.chat` | `ovos-chat-gguf-plugin` | `GGUFChatEngine` | conversational chat / question answering |
-| `opm.agents.summarizer` | `ovos-summarizer-gguf-plugin` | `GGUFSummarizer` | text summarization |
-| `opm.transformer.dialog` | `ovos-dialog-transformer-gguf-plugin` | `GGUFDialogTransformer` | dialog rewriting |
-| `opm.lang.translate` | `ovos-translate-gguf-plugin` | `GGUFTextTranslator` | machine translation |
-| `opm.lang.detect` | `ovos-lang-detect-gguf-plugin` | `GGUFTextLangDetector` | language detection |
-| `opm.embeddings.text` | `ovos-gguf-embeddings-plugin` | `GGUFEmbeddings` | text embeddings |
+These are the main keys of the chat engine. The summarizer, the translator, the language detector and the dialog transformer use the chat engine, and [some of them change a default](docs/configuration.md#defaults-that-each-engine-changes).
 
-## Quickstart
+<!-- table: readme-keys -->
+| Key | Default | Effect |
+|---|---|---|
+| `model` | required | Hugging Face repo id, or path of a `.gguf` file |
+| `remote_filename` | `*Q4_K_M.gguf` | Selects the file in a Hugging Face repo |
+| `n_gpu_layers` | `0` | Layers on the GPU, `-1` for all |
+| `max_tokens` | none | Limit of the answer length |
+| `system_prompt` | none | Instruction for the model |
 
-### Chat
+The plugin does not set the context size of the model, so the space for a conversation is small. See [context window](docs/configuration.md#context-window).
+
+## Example
 
 ```python
 from ovos_gguf_plugin.chat import GGUFChatEngine
 from ovos_plugin_manager.templates.agents import AgentMessage, MessageRole
 
-engine = GGUFChatEngine({
-    "model": "afrideva/Smol-Llama-101M-Chat-v1-GGUF",
-    "remote_filename": "*q2_k.gguf",
-    "max_tokens": 128,
-})
-msgs = [AgentMessage(role=MessageRole.USER, content="Tell me a joke.")]
-# stream sentence-by-sentence (suitable for TTS)
-for sentence in engine.stream_sentences(msgs):
+engine = GGUFChatEngine({"model": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
+                         "remote_filename": "*Q4_K_M.gguf"})
+messages = [AgentMessage(role=MessageRole.USER, content="tell me a joke about aliens")]
+for sentence in engine.stream_sentences(messages):
     print(sentence)
-# or get the full response at once
-reply = engine.continue_chat(msgs)
-print(reply.content)
 ```
 
-### Summarizer
-
-```python
-from ovos_gguf_plugin.summarizer import GGUFSummarizer
-
-s = GGUFSummarizer({
-    "model": "Qwen/Qwen2-0.5B-Instruct-GGUF",
-    "remote_filename": "*q8_0.gguf",
-})
-print(s.summarize("Long document text goes here ... " * 20))
-```
-
-### Dialog transformer
-
-```python
-from ovos_gguf_plugin.dialog_transformers import GGUFDialogTransformer
-
-dt = GGUFDialogTransformer({
-    "model": "Qwen/Qwen2-0.5B-Instruct-GGUF",
-    "remote_filename": "*q8_0.gguf",
-})
-print(dt.transform("gonna grab some food real quick"))
-```
-
-### Translation
-
-```python
-from ovos_gguf_plugin.translate import GGUFTextTranslator
-
-tx = GGUFTextTranslator({
-    "model": "TheBloke/TowerInstruct-7B-v0.1-GGUF",
-    "remote_filename": "*Q4_K_M.gguf",
-})
-print(tx.translate("the easiest way to contribute is to help with translations",
-                   target="es-es"))
-```
-
-### Language detection
-
-```python
-from ovos_gguf_plugin.translate import GGUFTextLangDetector
-
-dt = GGUFTextLangDetector({
-    "model": "Qwen/Qwen2-0.5B-Instruct-GGUF",
-    "remote_filename": "*q8_0.gguf",
-})
-print(dt.detect("you can help without any programming knowledge"))  # → en
-```
-
-### Text embeddings
-
-```python
-from ovos_gguf_plugin.embeddings import GGUFEmbeddings
-
-emb = GGUFEmbeddings({"model": "all-MiniLM-L6-v2"})
-vector = emb.get_embeddings("hello world")
-print(len(vector), "dims")
-```
-
-`model` accepts a friendly name from `GGUFEmbeddings.DEFAULT_MODELS` (e.g. `labse`, `all-MiniLM-L6-v2`, `nomic-embed-text-v1.5`, `bge-large-en-v1.5`), a bare Hugging Face repo id (with `remote_filename`), or a local `.gguf` path. Default is `labse`.
-
-As an OVOS text-embeddings plugin it is selected by name (`ovos-gguf-embeddings-plugin`), so it is a drop-in for anything that previously used the standalone embeddings plugin.
-
-## Configuration
-
-All wrappers share the same config keys:
-
-| Key | Default | Description |
-|---|---|---|
-| `model` | required | Local `.gguf` path, HuggingFace repo id, or friendly name (embeddings) |
-| `remote_filename` | `*Q4_K_M.gguf` | Glob for selecting the file from a HF repo |
-| `n_gpu_layers` | `0` | GPU layers to offload (`-1` = all) |
-| `chat_format` | `None` | llama.cpp chat format (auto-detected for most models) |
-| `verbose` | `True` | llama.cpp verbosity |
-| `max_tokens` | `512` | Maximum tokens to generate |
-| `system_prompt` | locale default | Override the system prompt |
-| `end_markers` | `END_MARKERS` tuple | Text markers to strip from token stream (chat template artifacts) |
-
-See [`docs/configuration.md`](docs/configuration.md) for the full reference, including per-wrapper options and GPU build instructions.
-
-## Localized prompts
-
-System prompts and templates ship as `.prompt` resource files under `ovos_gguf_plugin/locale/<lang>/`. They load through [OpenVoiceOS/ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools) (OVOS-INTENT-2 §4.4). To add a language, drop translated `.prompt` files under a new `locale/<lang>/` folder. English (`en-us`) ships by default and acts as the fallback. A `system_prompt` in config overrides the locale file.
-
-See [`docs/localization.md`](docs/localization.md) for the full guide.
-
-## OVOS Persona Framework
-
-```json
-{
-  "name": "MyAssistant",
-  "solvers": ["ovos-solver-gguf-plugin"],
-  "ovos-solver-gguf-plugin": {
-    "model": "TheBloke/notus-7B-v1-GGUF",
-    "remote_filename": "*Q4_K_M.gguf",
-    "persona": "You are a helpful assistant.",
-    "verbose": false
-  }
-}
-```
-
-```bash
-ovos-persona-server --persona my_persona.json
-```
+The first run downloads the model file from Hugging Face. The script prints the answer one sentence at a time, and the text depends on the model. The [`examples/`](examples/) folder has a script for [chat](examples/chat_example.py), [embeddings](examples/embeddings_example.py), [language detection](examples/lang_detect_example.py), [summarization](examples/summarize_example.py) and [translation](examples/translate_example.py).
 
 ## Documentation
 
-- [`docs/configuration.md`](docs/configuration.md): full config reference, GPU build, per-wrapper notes
-- [`docs/localization.md`](docs/localization.md): the `.prompt` system, adding a language
-- [`docs/models.md`](docs/models.md): recommended models per wrapper, including tiny CI-friendly ones
-
-## Examples
-
-Runnable scripts under [`examples/`](examples/):
-
-- [`chat_example.py`](examples/chat_example.py)
-- [`embeddings_example.py`](examples/embeddings_example.py)
-- [`translate_example.py`](examples/translate_example.py)
-- [`lang_detect_example.py`](examples/lang_detect_example.py)
-- [`summarize_example.py`](examples/summarize_example.py)
-
-## Testing
-
-```bash
-pip install "ovos-gguf-plugin[test]"
-python -m pytest test/ -v
-```
-
-The test suite contains:
-
-- `test/test_embeddings.py`: hermetic unit tests (mocked llama.cpp, no downloads)
-- `test/test_prompts.py`: hermetic unit tests for localized prompt loading
-- `test/test_e2e.py`: real-model end-to-end tests (downloads tiny GGUFs once, about 70 MB total):
-  - chat: `afrideva/Smol-Llama-101M-Chat-v1-GGUF` q2_k (~45 MB)
-  - embeddings: `leliuga/all-MiniLM-L6-v2-GGUF` Q4_K_M (~23 MB)
-
-## Related projects
-
-- [OpenVoiceOS/ovos-spec-tools](https://github.com/OpenVoiceOS/ovos-spec-tools): loads the localized `.prompt` files
-- [OpenVoiceOS/ovos-chromadb-embeddings-plugin](https://github.com/OpenVoiceOS/ovos-chromadb-embeddings-plugin) and [OpenVoiceOS/ovos-qdrant-embeddings-plugin](https://github.com/OpenVoiceOS/ovos-qdrant-embeddings-plugin): vector stores that pair with `GGUFEmbeddings`
-- [OpenVoiceOS/ovos-persona-server](https://github.com/OpenVoiceOS/ovos-persona-server): runs `ovos-persona-server` with a persona config
+| Page | What you get there |
+|---|---|
+| [Configuration](docs/configuration.md) | Every key, the persona file, the context window, GPU build |
+| [Use from Python](docs/python.md) | Classes, methods and examples |
+| [Models](docs/models.md) | Embedding model names and the models that the code uses |
+| [Prompts and languages](docs/localization.md) | The prompt files and how to add a language |
+| [OVOS technical manual: GGUF plugin](https://openvoiceos.github.io/beta-technical-manual/gguf-plugin/) | The plugin in the context of OpenVoiceOS |
 
 ## Credits
 
@@ -205,3 +111,7 @@ a fund established by [NLnet](https://nlnet.nl) with financial support from the
 European Commission's [Next Generation Internet](https://ngi.eu) programme, under
 the aegis of [DG Communications Networks, Content and Technology](https://commission.europa.eu/about-european-commission/departments-and-executive-agencies/communications-networks-content-and-technology_en)
 under grant agreement No [101135429](https://cordis.europa.eu/project/id/101135429).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
