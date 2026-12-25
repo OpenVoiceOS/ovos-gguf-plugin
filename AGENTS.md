@@ -13,7 +13,7 @@
 | `ovos_gguf_plugin/embeddings.py` | `GGUFEmbeddings`, `DEFAULT_MODELS` |
 | `ovos_gguf_plugin/prompts.py` | prompt load from `ovos_gguf_plugin/locale/` |
 | `ovos_gguf_plugin/version.py` | written by the release workflows, do not edit |
-| `examples/` | one script for each task |
+| `examples/` | one script for each task except the dialog transformer |
 | `test/` | unit tests, and end-to-end tests that download small models |
 | `docs/` | user documentation, start at `docs/index.md` |
 

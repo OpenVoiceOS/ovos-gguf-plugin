@@ -23,7 +23,7 @@ This page shows how to call each engine from your own code. The [configuration p
 
 Each class takes `config` and `gguf_engine`. `GGUFDialogTransformer` takes `name` and `priority` first, so always write `config=` for it.
 
-The chat engine does not use its `session_id`, `lang`, `units` and `tools` arguments. With `allow_system_prompts` set to `true`, the engine changes the message list that you give it, so give it a copy.
+The chat engine does not use its `session_id`, `lang`, `units` and `tools` arguments. With `allow_system_prompts` set to `true` and a `system_prompt`, the engine changes the message list that you give it, so give it a copy.
 
 ## Summarize
 

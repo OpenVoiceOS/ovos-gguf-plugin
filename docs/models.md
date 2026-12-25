@@ -57,7 +57,7 @@ The other engines accept a GGUF model that `llama-cpp-python` can run as a chat 
 | `Qwen/Qwen2-0.5B-Instruct-GGUF` | `*q8_0.gguf` | `examples/lang_detect_example.py` |
 | `afrideva/Smol-Llama-101M-Chat-v1-GGUF` | `*q2_k.gguf` | `test/test_e2e.py` |
 
-The test model is about 45 MB. It is for tests, not for use.
+The model `afrideva/Smol-Llama-101M-Chat-v1-GGUF` is a tiny model for the tests.
 
 ---
 [← Prev](python.md) · [Home](index.md) · [Next →](localization.md)

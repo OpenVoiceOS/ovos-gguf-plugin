@@ -46,7 +46,7 @@ The languages that an engine can translate or detect depend on the model. The pl
 3. Translate the text. Keep each slot as it is.
 4. Install the plugin from that source, then restart OpenVoiceOS.
 
-When a file is missing for a language, the plugin uses the `en-us` file.
+When a language has no folder, the plugin uses the folder of the nearest language. For example, with a `pt-pt/` folder and no `pt-br/` folder, pt-BR uses the `pt-pt/` files. When no near language has a folder, or a file is missing from the folder, the plugin uses the `en-us` file.
 
 ---
 [← Prev](models.md) · [Home](index.md)

@@ -15,7 +15,7 @@ This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin runs GGUF language mod
 uv pip install --prerelease=allow ovos-gguf-plugin "ovos-plugin-manager>=2.7.0a1"
 ```
 
-- PyPI has only prereleases of `ovos-gguf-plugin`, so the command needs `--prerelease=allow`.
+- PyPI has only prereleases of `ovos-gguf-plugin`, so the command permits prereleases with `--prerelease=allow`.
 - The package does not import with an `ovos-plugin-manager` older than 2.7.0a1. The package metadata permits an older one ([issue 50](https://github.com/OpenVoiceOS/ovos-gguf-plugin/issues/50)), so the command names the version.
 - PyPI has `llama-cpp-python` as source code only, so the install compiles it. Install a C and C++ compiler first.
 
